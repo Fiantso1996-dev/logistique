@@ -129,3 +129,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_REDIRECT_URL = 'logistics_app:home'
 LOGIN_URL = 'login'
 LOGOUT_REDIRECT_URL = 'login'
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://logistique-qigj.onrender.com',
+    'http://0.0.0.0:2002',  # Example for local development
+]
