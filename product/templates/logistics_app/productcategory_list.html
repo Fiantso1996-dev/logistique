@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Catégories de Produits{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4"><i class="bi bi-tags me-2"></i>Catégories de Produits</h1>
+
+    <div class="d-flex justify-content-end mb-3">
+        <a href="{% url 'logistics_app:productcategory_create' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle me-2"></i>Nouvelle Catégorie
+        </a>
+    </div>
+
+    {% if categories %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                        <tr>
+                            <th scope="row">{{ forloop.counter }}</th>
+                            <td>{{ category.name }}</td>
+                            <td>{{ category.description|truncatechars:50|default:"—" }}</td>
+                            <td>
+                                <a href="{% url 'logistics_app:productcategory_update' category.pk %}" class="btn btn-sm btn-primary" title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'logistics_app:productcategory_delete' category.pk %}" class="btn btn-sm btn-danger" title="Supprimer">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+            <nav aria-label="Page navigation example">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédent</a></li>
+                    {% endif %}
+                    {% for i in paginator.page_range %}
+                        {% if page_obj.number == i %}
+                            <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                        {% else %}
+                            <li class="page-item"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">Aucune catégorie de produit trouvée.</h4>
+            <p>Veuillez ajouter votre première catégorie.</p>
+            <a href="{% url 'logistics_app:productcategory_create' %}" class="btn btn-info mt-2">Créer une catégorie</a>
+        </div>
+    {% endif %}
+{% endblock %}

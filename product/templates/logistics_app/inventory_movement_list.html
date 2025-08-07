@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des Mouvements d'Inventaire{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-arrow-left-right me-2"></i>Liste des Mouvements d'Inventaire</h2>
+    <div>
+        <a href="{% url 'logistics_app:inventory_movement_create' %}" class="btn btn-primary me-2">
+            <i class="bi bi-plus-circle me-2"></i>Enregistrer un mouvement
+        </a>
+        {# Nouveau bouton Imprimer #}
+        <button type="button" class="btn btn-info" onclick="window.print()" title="Imprimer la liste">
+            <i class="bi bi-printer me-2"></i>Imprimer la liste
+        </button>
+    </div>
+</div>
+
+{% if inventory_movement_list %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th>De l'Entrepôt</th>
+                <th>Vers l'Entrepôt</th>
+                <th>Quantité</th>
+                <th>Type de Mouvement</th>
+                <th>Date du Mouvement</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for movement in inventory_movement_list %}
+            <tr>
+                <td><a href="{% url 'logistics_app:product_detail' movement.product.pk %}">{{ movement.product.name }}</a></td>
+                <td>
+                    {% if movement.from_warehouse %}
+                        <a href="{% url 'logistics_app:warehouse_detail' movement.from_warehouse.pk %}">{{ movement.from_warehouse.name }}</a>
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>
+                    {% if movement.to_warehouse %}
+                        <a href="{% url 'logistics_app:warehouse_detail' movement.to_warehouse.pk %}">{{ movement.to_warehouse.name }}</a>
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>{{ movement.quantity }}</td>
+                <td><span class="badge bg-{{ movement.get_movement_type_display|lower|replace:'in':'success'|replace:'out':'danger'|replace:'transfer':'info' }}">{{ movement.get_movement_type_display }}</span></td>
+                <td>{{ movement.movement_date|date:"d M Y H:i" }}</td>
+                <td>
+                    <a href="{% url 'logistics_app:inventory_movement_detail' movement.pk %}" class="btn btn-sm btn-info" title="Voir détails">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="{% url 'logistics_app:inventory_movement_update' movement.pk %}" class="btn btn-sm btn-warning" title="Modifier">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'logistics_app:inventory_movement_delete' movement.pk %}" class="btn btn-sm btn-danger" title="Supprimer">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info" role="alert">
+    Aucun mouvement d'inventaire trouvé.
+</div>
+{% endif %}
+{% endblock %}

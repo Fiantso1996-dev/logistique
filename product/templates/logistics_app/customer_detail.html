@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Détails du Client: {{ customer.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-8 col-md-10">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="bi bi-person-fill me-2"></i>Détails du Client: {{ customer.name }}</h4>
+                <div>
+                    {# Nouveau bouton Imprimer #}
+                    <button type="button" class="btn btn-sm btn-info me-2" onclick="window.print()" title="Imprimer">
+                        <i class="bi bi-printer"></i> Imprimer
+                    </button>
+                    <a href="{% url 'logistics_app:customer_update' customer.pk %}" class="btn btn-sm btn-light me-2" title="Modifier">
+                        <i class="bi bi-pencil"></i> Modifier
+                    </a>
+                    <a href="{% url 'logistics_app:customer_delete' customer.pk %}" class="btn btn-sm btn-danger" title="Supprimer">
+                        <i class="bi bi-trash"></i> Supprimer
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Nom:</strong> {{ customer.name }}</p>
+                        <p><strong>Email:</strong> {{ customer.email|default:"N/A" }}</p>
+                        <p><strong>Téléphone:</strong> {{ customer.phone_number|default:"N/A" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Adresse:</strong> {{ customer.address|linebreaksbr|default:"N/A" }}</p>
+                        <p><strong>Notes:</strong> {{ customer.notes|linebreaksbr|default:"Aucune note." }}</p>
+                    </div>
+                </div>
+                <hr>
+                <p><strong>Créé le:</strong> {{ customer.created_at|date:"d M Y H:i" }}</p>
+                <p><strong>Dernière mise à jour:</strong> {{ customer.updated_at|date:"d M Y H:i" }}</p>
+
+                <div class="mt-4">
+                    <h5 class="mb-3"><i class="bi bi-receipt me-2"></i>Commandes du Client</h5>
+                    {% if customer.orders.all %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover table-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Numéro de Commande</th>
+                                        <th>Date</th>
+                                        <th>Statut</th>
+                                        <th>Montant Total</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in customer.orders.all %}
+                                        <tr>
+                                            <td><a href="{% url 'logistics_app:order_detail' order.pk %}">{{ order.order_number }}</a></td>
+                                            <td>{{ order.order_date|date:"d M Y H:i" }}</td>
+                                            <td><span class="badge {% if order.status == 'DELIVERED' %}bg-success{% elif order.status == 'SHIPPED' %}bg-info{% elif order.status == 'PENDING' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ order.get_status_display }}</span></td>
+                                            <td>{{ order.total_amount|floatformat:2 }} $</td>
+                                            <td>
+                                                <a href="{% url 'logistics_app:order_detail' order.pk %}" class="btn btn-sm btn-info" title="Voir détails">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info" role="alert">
+                            Ce client n'a pas encore passé de commande.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer text-end">
+                <a href="{% url 'logistics_app:customer_list' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left-circle me-2"></i>Retour à la liste
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

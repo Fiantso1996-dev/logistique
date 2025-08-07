@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if warehouse %}Modifier Entrepôt{% else %}Créer Entrepôt{% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4 class="mb-0">
+                        {% if warehouse %}<i class="bi bi-pencil-square me-2"></i>Modifier Entrepôt{% else %}<i class="bi bi-plus-circle me-2"></i>Créer Nouvel Entrepôt{% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        {# Display non-field errors if any #}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }}</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors }}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.address.id_for_label }}" class="form-label">{{ form.address.label }}</label>
+                            {{ form.address }}
+                            {% if form.address.errors %}<div class="text-danger small">{{ form.address.errors }}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.total_capacity.id_for_label }}" class="form-label">{{ form.total_capacity.label }}</label>
+                            {{ form.total_capacity }}
+                            {% if form.total_capacity.errors %}<div class="text-danger small">{{ form.total_capacity.errors }}</div>{% endif %}
+                        </div>
+
+                        {# Add other fields as per your Warehouse model if applicable #}
+                        {# For example, contact_person, phone_number, notes #}
+                        <div class="mb-3">
+                            <label for="{{ form.contact_person.id_for_label }}" class="form-label">{{ form.contact_person.label }}</label>
+                            {{ form.contact_person }}
+                            {% if form.contact_person.errors %}<div class="text-danger small">{{ form.contact_person.errors }}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.phone_number.id_for_label }}" class="form-label">{{ form.phone_number.label }}</label>
+                            {{ form.phone_number }}
+                            {% if form.phone_number.errors %}<div class="text-danger small">{{ form.phone_number.errors }}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.notes.id_for_label }}" class="form-label">{{ form.notes.label }}</label>
+                            {{ form.notes }}
+                            {% if form.notes.errors %}<div class="text-danger small">{{ form.notes.errors }}</div>{% endif %}
+                        </div>
+
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'logistics_app:warehouse_list' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle me-2"></i>Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-2"></i>{% if warehouse %}Enregistrer les modifications{% else %}Créer Entrepôt{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Add Bootstrap form-control class to all relevant input fields
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('input, textarea, select').forEach(el => {
+                if (el.tagName === 'SELECT') {
+                    el.classList.add('form-select');
+                } else if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                    el.classList.add('form-control');
+                }
+            });
+        });
+    </script>
+{% endblock %}

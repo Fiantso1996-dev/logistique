@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des Entrepôts{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4"><i class="bi bi-building-fill-gear me-2"></i>Liste des Entrepôts</h1>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            {# Optional: Search bar - requires view logic to implement #}
+            <form class="d-flex" role="search" method="get">
+                <input class="form-control me-2" type="search" placeholder="Rechercher par nom ou adresse..." aria-label="Search" name="q" value="{{ request.GET.q }}">
+                <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+            </form>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="{% url 'logistics_app:warehouse_create' %}" class="btn btn-success">
+                <i class="bi bi-plus-circle me-2"></i>Nouvel Entrepôt
+            </a>
+            {# Optional: Filter dropdowns - e.g., by region, capacity range, etc. if you add those fields #}
+        </div>
+    </div>
+
+    {% if warehouses %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Nom de l'Entrepôt</th>
+                        <th scope="col">Adresse</th>
+                        <th scope="col">Capacité Totale</th>
+                        <th scope="col">Espace Utilisé</th>
+                        <th scope="col">Pourcentage Occupé</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for warehouse in warehouses %}
+                        <tr>
+                            <th scope="row">{{ forloop.counter }}</th>
+                            <td>
+                                <a href="{% url 'logistics_app:warehouse_detail' warehouse.pk %}">{{ warehouse.name }}</a>
+                            </td>
+                            <td>{{ warehouse.address|truncatechars:50|default:"—" }}</td>
+                            <td>{{ warehouse.total_capacity }} m³</td>
+                            <td>
+                                {# You'd need to calculate used_space in your view or model method #}
+                                {% if warehouse.used_space is not None %}
+                                    {{ warehouse.used_space }} m³
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if warehouse.total_capacity > 0 and warehouse.used_space is not None %}
+                                    {% widthratio warehouse.used_space warehouse.total_capacity 100 as percentage_occupied %}
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar {% if percentage_occupied >= 90 %}bg-danger{% elif percentage_occupied >= 70 %}bg-warning{% else %}bg-success{% endif %}" role="progressbar" style="width: {{ percentage_occupied }}%;" aria-valuenow="{{ percentage_occupied }}" aria-valuemin="0" aria-valuemax="100">
+                                            {{ percentage_occupied }}%
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'logistics_app:warehouse_detail' warehouse.pk %}" class="btn btn-sm btn-info" title="Voir détails">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'logistics_app:warehouse_update' warehouse.pk %}" class="btn btn-sm btn-primary" title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'logistics_app:warehouse_delete' warehouse.pk %}" class="btn btn-sm btn-danger" title="Supprimer">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {# Optional: Pagination - requires view logic #}
+        {% if is_paginated %}
+            <nav aria-label="Page navigation example">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Précédent</a></li>
+                    {% endif %}
+
+                    {% for i in paginator.page_range %}
+                        {% if page_obj.number == i %}
+                            <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                        {% else %}
+                            <li class="page-item"><a class="page-link" href="?page={{ i }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">{{ i }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Suivant</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">Aucun entrepôt trouvé.</h4>
+            <p>Il n'y a actuellement aucun entrepôt enregistré dans le système.</p>
+            <a href="{% url 'logistics_app:warehouse_create' %}" class="btn btn-info mt-2">Ajouter un nouvel entrepôt</a>
+        </div>
+    {% endif %}
+{% endblock %}

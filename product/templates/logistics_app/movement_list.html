@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Historique des Mouvements de Stock{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4"><i class="bi bi-arrow-left-right me-2"></i>Historique des Mouvements de Stock</h1>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            {# Optional: Search bar - requires view logic to implement #}
+            <form class="d-flex" role="search" method="get">
+                <input class="form-control me-2" type="search" placeholder="Rechercher produit, entrepôt, ou source..." aria-label="Search" name="q" value="{{ request.GET.q }}">
+                <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+            </form>
+        </div>
+        <div class="col-md-6 text-end">
+            {# Optional: Filter dropdowns - requires view logic #}
+            <div class="dropdown d-inline-block me-2">
+                <button class="btn btn-secondary dropdown-toggle" type="button" id="movementTypeFilter" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-funnel"></i> Filtrer par type
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="movementTypeFilter">
+                    <li><a class="dropdown-item" href="{% url 'logistics_app:movement_list' %}">Tous les types</a></li>
+                    <li><a class="dropdown-item" href="{% url 'logistics_app:movement_list' %}?type=IN">Entrée (IN)</a></li>
+                    <li><a class="dropdown-item" href="{% url 'logistics_app:movement_list' %}?type=OUT">Sortie (OUT)</a></li>
+                    <li><a class="dropdown-item" href="{% url 'logistics_app:movement_list' %}?type=TRANSFER">Transfert</a></li>
+                </ul>
+            </div>
+            <div class="dropdown d-inline-block">
+                <button class="btn btn-secondary dropdown-toggle" type="button" id="warehouseFilter" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-building"></i> Filtrer par entrepôt
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="warehouseFilter">
+                    <li><a class="dropdown-item" href="{% url 'logistics_app:movement_list' %}">Tous les entrepôts</a></li>
+                    {% for warehouse in warehouses %} {# Requires passing 'warehouses' from the view #}
+                        <li><a class="dropdown-item" href="{% url 'logistics_app:movement_list' %}?warehouse={{ warehouse.pk }}">{{ warehouse.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    {% if movements %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Produit</th>
+                        <th scope="col">Entrepôt</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Quantité</th>
+                        <th scope="col">Source/Destination</th>
+                        <th scope="col">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movement in movements %}
+                        <tr>
+                            <th scope="row">{{ forloop.counter }}</th>
+                            <td>{{ movement.movement_date|date:"d M Y H:i" }}</td>
+                            <td><a href="{% url 'logistics_app:product_detail' movement.product.pk %}">{{ movement.product.name }}</a></td>
+                            <td><a href="{% url 'logistics_app:warehouse_detail' movement.warehouse.pk %}">{{ movement.warehouse.name }}</a></td>
+                            <td>
+                                {% if movement.movement_type == 'IN' %}
+                                    <span class="badge bg-success"><i class="bi bi-arrow-down-left"></i> {{ movement.get_movement_type_display }}</span>
+                                {% elif movement.movement_type == 'OUT' %}
+                                    <span class="badge bg-danger"><i class="bi bi-arrow-up-right"></i> {{ movement.get_movement_type_display }}</span>
+                                {% elif movement.movement_type == 'TRANSFER' %}
+                                    <span class="badge bg-info"><i class="bi bi-arrow-left-right"></i> {{ movement.get_movement_type_display }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ movement.get_movement_type_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ movement.quantity }}</td>
+                            <td>{{ movement.source_destination|default:"—" }}</td>
+                            <td>{{ movement.notes|truncatechars:50|default:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {# Optional: Pagination - requires view logic #}
+        {% if is_paginated %}
+            <nav aria-label="Page navigation example">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.type %}&type={{ request.GET.type }}{% endif %}{% if request.GET.warehouse %}&warehouse={{ request.GET.warehouse }}{% endif %}">Précédent</a></li>
+                    {% endif %}
+
+                    {% for i in paginator.page_range %}
+                        {% if page_obj.number == i %}
+                            <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                        {% else %}
+                            <li class="page-item"><a class="page-link" href="?page={{ i }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.type %}&type={{ request.GET.type }}{% endif %}{% if request.GET.warehouse %}&warehouse={{ request.GET.warehouse }}{% endif %}">{{ i }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.type %}&type={{ request.GET.type }}{% endif %}{% if request.GET.warehouse %}&warehouse={{ request.GET.warehouse }}{% endif %}">Suivant</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">Aucun mouvement de stock enregistré.</h4>
+            <p>Il n'y a pas encore d'historique des entrées, sorties ou transferts de stock.</p>
+        </div>
+    {% endif %}
+{% endblock %}

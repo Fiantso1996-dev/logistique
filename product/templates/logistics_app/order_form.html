@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if order %}Modifier Commande{% else %}Créer Commande{% endif %}
+{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4 class="mb-0">
+                        {% if order %}<i class="bi bi-pencil-square me-2"></i>Modifier Commande{% else %}<i class="bi bi-plus-circle me-2"></i>Créer Nouvelle Commande{% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="order-form">
+                        {% csrf_token %}
+
+                        {# Display non-field errors for the main order form #}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <h5 class="mt-3 mb-3 text-primary">Détails de la commande</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.order_number.id_for_label }}" class="form-label">{{ form.order_number.label }}</label>
+                                {{ form.order_number }}
+                                {% if form.order_number.errors %}<div class="text-danger small">{{ form.order_number.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.customer.id_for_label }}" class="form-label">{{ form.customer.label }}</label>
+                                {{ form.customer }}
+                                {% if form.customer.errors %}<div class="text-danger small">{{ form.customer.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.order_date.id_for_label }}" class="form-label">{{ form.order_date.label }}</label>
+                                {{ form.order_date }}
+                                {% if form.order_date.errors %}<div class="text-danger small">{{ form.order_date.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.status.id_for_label }}" class="form-label">{{ form.status.label }}</label>
+                                {{ form.status }}
+                                {% if form.status.errors %}<div class="text-danger small">{{ form.status.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.delivery_address.id_for_label }}" class="form-label">{{ form.delivery_address.label }}</label>
+                            {{ form.delivery_address }}
+                            {% if form.delivery_address.errors %}<div class="text-danger small">{{ form.delivery_address.errors }}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.notes.id_for_label }}" class="form-label">{{ form.notes.label }}</label>
+                            {{ form.notes }}
+                            {% if form.notes.errors %}<div class="text-danger small">{{ form.notes.errors }}</div>{% endif %}
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h5 class="mb-3 text-primary">Articles de la commande</h5>
+                        {# Management form for the formset #}
+                        {{ order_item_formset.management_form }}
+
+                        {# Non-field errors for the formset itself #}
+                        {% if order_item_formset.non_form_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                <strong>Erreurs globales d'articles:</strong>
+                                {% for error in order_item_formset.non_form_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div id="formset-container">
+                            {% for formset_form in order_item_formset %}
+                                <div class="card mb-3 p-3 bg-light border formset-item" id="{{ formset_form.prefix }}-container">
+                                    {% if formset_form.non_field_errors %}
+                                        <div class="alert alert-danger" role="alert">
+                                            {% for error in formset_form.non_field_errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <div class="row g-3 align-items-end">
+                                        <div class="col-md-5">
+                                            <label for="{{ formset_form.product.id_for_label }}" class="form-label">{{ formset_form.product.label }}</label>
+                                            {{ formset_form.product }}
+                                            {% if formset_form.product.errors %}<div class="text-danger small">{{ formset_form.product.errors }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="{{ formset_form.quantity.id_for_label }}" class="form-label">{{ formset_form.quantity.label }}</label>
+                                            {{ formset_form.quantity }}
+                                            {% if formset_form.quantity.errors %}<div class="text-danger small">{{ formset_form.quantity.errors }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="{{ formset_form.price_at_order.id_for_label }}" class="form-label">{{ formset_form.price_at_order.label }}</label>
+                                            {{ formset_form.price_at_order }}
+                                            {% if formset_form.price_at_order.errors %}<div class="text-danger small">{{ formset_form.price_at_order.errors }}</div>{% endif %}
+                                        </div>
+                                        <div class="col-md-1 text-end">
+                                            {% if formset_form.instance.pk %} {# Don't show delete for new, empty forms #}
+                                                <button type="button" class="btn btn-outline-danger remove-formset-row" title="Supprimer cet article"><i class="bi bi-trash"></i></button>
+                                            {% else %}
+                                                {# Hidden delete input for new forms #}
+                                                {{ formset_form.DELETE }}
+                                                <button type="button" class="btn btn-outline-danger add-remove-row-toggle" title="Supprimer cet article" style="display:none;"><i class="bi bi-trash"></i></button>
+                                            {% endif %}
+                                            {{ formset_form.id }} {# Hidden ID field for existing items #}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <button type="button" class="btn btn-outline-secondary mt-3" id="add-formset-row">
+                            <i class="bi bi-plus-lg me-2"></i>Ajouter un article
+                        </button>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'logistics_app:order_list' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle me-2"></i>Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-2"></i>{% if order %}Enregistrer les modifications{% else %}Créer Commande{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Store the empty form template for adding new rows
+        const emptyFormTemplate = `
+            <div class="card mb-3 p-3 bg-light border formset-item" id="__prefix__-container">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label for="id___prefix__-product" class="form-label">Produit</label>
+                        <select name="__prefix__-product" class="form-select" id="id___prefix__-product">
+                            {% for product_id, product_name in product_choices %}
+                                <option value="{{ product_id }}">{{ product_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="id___prefix__-quantity" class="form-label">Quantité</label>
+                        <input type="number" name="__prefix__-quantity" class="form-control" id="id___prefix__-quantity" min="1" value="1">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="id___prefix__-price_at_order" class="form-label">Prix à la commande ($)</label>
+                        <input type="number" name="__prefix__-price_at_order" class="form-control" id="id___prefix__-price_at_order" step="0.01" min="0" value="0.00">
+                    </div>
+                    <div class="col-md-1 text-end">
+                        <input type="hidden" name="__prefix__-DELETE" id="id___prefix__-DELETE">
+                        <button type="button" class="btn btn-outline-danger add-remove-row-toggle" title="Supprimer cet article"><i class="bi bi-trash"></i></button>
+                    </div>
+                    <input type="hidden" name="__prefix__-id" id="id___prefix__-id">
+                </div>
+            </div>
+        `;
+
+        const addButton = document.getElementById('add-formset-row');
+        const formsetContainer = document.getElementById('formset-container');
+        const totalFormsInput = document.querySelector('input[name$="TOTAL_FORMS"]'); // Selects the hidden total forms input
+
+        // Function to update element attributes (id, name) based on new index
+        function updateElementIndex(element, prefix, index) {
+            const idRegex = new RegExp(`(${prefix}-(\\d+)-)`);
+            const nameRegex = new RegExp(`(${prefix}-(\\d+)-)`);
+
+            if (element.id) {
+                element.id = element.id.replace(idRegex, `${prefix}-${index}-`);
+            }
+            if (element.name) {
+                element.name = element.name.replace(nameRegex, `${prefix}-${index}-`);
+            }
+            if (element.htmlFor) { // For labels
+                element.htmlFor = element.htmlFor.replace(idRegex, `${prefix}-${index}-`);
+            }
+        }
+
+        // Function to remove a formset row
+        function removeFormsetRow(event) {
+            const button = event.target.closest('.remove-formset-row') || event.target.closest('.add-remove-row-toggle');
+            if (!button) return;
+
+            const formsetItem = button.closest('.formset-item');
+            if (formsetItem) {
+                const deleteInput = formsetItem.querySelector('input[name$="-DELETE"]');
+                if (deleteInput) {
+                    // For existing forms, mark for deletion
+                    deleteInput.value = 'on';
+                    formsetItem.style.display = 'none'; // Hide it visually
+                } else {
+                    // For newly added forms, just remove from DOM
+                    formsetItem.remove();
+                }
+
+                // Update TOTAL_FORMS if a new (non-hidden) row is removed
+                let currentTotal = parseInt(totalFormsInput.value);
+                if (!deleteInput || !deleteInput.value) { // Only decrement if not marking an existing form for deletion
+                    totalFormsInput.value = currentTotal - 1;
+                }
+
+                // Reindex forms to maintain order (optional but good practice)
+                reindexFormsetForms();
+            }
+        }
+
+        function reindexFormsetForms() {
+            const formItems = formsetContainer.querySelectorAll('.formset-item');
+            formItems.forEach((item, index) => {
+                // Ensure only visible items are reindexed if we hide deleted ones
+                if (item.style.display !== 'none') {
+                    item.id = item.id.replace(/form-(\d+)-container/, `form-${index}-container`);
+                    item.querySelectorAll('[id^="id_form-"], [name^="form-"], [for^="id_form-"]').forEach(element => {
+                        updateElementIndex(element, 'form', index);
+                    });
+                }
+            });
+            // Update TOTAL_FORMS based on actual visible/non-deleted forms
+            let visibleFormsCount = formsetContainer.querySelectorAll('.formset-item:not([style*="display: none"])').length;
+            totalFormsInput.value = visibleFormsCount;
+        }
+
+
+        // Event listener for adding a new formset row
+        addButton.addEventListener('click', () => {
+            const currentTotal = parseInt(totalFormsInput.value);
+            const newFormHtml = emptyFormTemplate.replace(/__prefix__/g, `form-${currentTotal}`);
+            const newFormElement = document.createElement('div');
+            newFormElement.innerHTML = newFormHtml.trim();
+            formsetContainer.appendChild(newFormElement.firstChild);
+
+            totalFormsInput.value = currentTotal + 1;
+
+            // Enable delete button for newly added row
+            const newDeleteButton = newFormElement.querySelector('.add-remove-row-toggle');
+            if (newDeleteButton) {
+                newDeleteButton.style.display = 'inline-block';
+                newDeleteButton.addEventListener('click', removeFormsetRow);
+            }
+        });
+
+        // Add event listeners to initial delete buttons
+        document.querySelectorAll('.remove-formset-row, .add-remove-row-toggle').forEach(button => {
+            button.addEventListener('click', removeFormsetRow);
+        });
+
+        // Initialize display of delete buttons for existing forms (if any)
+        document.querySelectorAll('.formset-item').forEach(item => {
+            const deleteInput = item.querySelector('input[name$="-DELETE"]');
+            const deleteButton = item.querySelector('.add-remove-row-toggle');
+            if (deleteInput && deleteButton) {
+                // If it's an existing form and not already marked for deletion, show the button
+                if (item.querySelector('input[name$="-id"]') && !deleteInput.value) {
+                    deleteButton.style.display = 'inline-block';
+                }
+            }
+        });
+
+        // Add 'form-control' class to all relevant input fields
+        document.querySelectorAll('.form-control').forEach(el => {
+            // Check if it's not a select element, as select already has form-select
+            if (el.tagName !== 'SELECT') {
+                el.classList.add('form-control');
+            }
+        });
+        document.querySelectorAll('.form-select').forEach(el => {
+             el.classList.add('form-select');
+        });
+
+        // Initialize product_choices from Django context (if available, for new forms)
+        // This is a placeholder and should be populated dynamically if possible.
+        // For a more robust solution, you'd fetch this via AJAX or pass it more cleanly.
+        // For now, the `emptyFormTemplate` explicitly uses `product_choices`.
+    </script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Détails de l'Expédition: {{ shipment.tracking_number }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-10 col-md-11">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="bi bi-truck-flatbed me-2"></i>Détails de l'Expédition: {{ shipment.tracking_number }}</h4>
+                <div>
+                    {# Nouveau bouton Imprimer #}
+                    <button type="button" class="btn btn-sm btn-info me-2" onclick="window.print()" title="Imprimer">
+                        <i class="bi bi-printer"></i> Imprimer
+                    </button>
+                    <a href="{% url 'logistics_app:shipment_update' shipment.pk %}" class="btn btn-sm btn-light me-2" title="Modifier">
+                        <i class="bi bi-pencil"></i> Modifier
+                    </a>
+                    <a href="{% url 'logistics_app:shipment_delete' shipment.pk %}" class="btn btn-sm btn-danger" title="Supprimer">
+                        <i class="bi bi-trash"></i> Supprimer
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Numéro de Suivi:</strong> {{ shipment.tracking_number }}</p>
+                        <p><strong>Statut:</strong>
+                            <span class="badge {% if shipment.status == 'DELIVERED' %}bg-success{% elif shipment.status == 'IN_TRANSIT' %}bg-info{% elif shipment.status == 'PENDING' %}bg-warning text-dark{% elif shipment.status == 'CANCELLED' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                {{ shipment.get_status_display }}
+                            </span>
+                        </p>
+                        <p><strong>Date de Création:</strong> {{ shipment.created_at|date:"d M Y H:i" }}</p>
+                        <p><strong>Date d'Expédition:</strong> {{ shipment.shipment_date|date:"d M Y H:i"|default:"N/A" }}</p>
+                        <p><strong>Date de Livraison Estimée:</strong> {{ shipment.estimated_delivery_date|date:"d M Y"|default:"N/A" }}</p>
+                        <p><strong>Date de Livraison Réelle:</strong> {{ shipment.actual_delivery_date|date:"d M Y H:i"|default:"N/A" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Entrepôt Source:</strong>
+                            {% if shipment.origin_warehouse %}
+                                <a href="{% url 'logistics_app:warehouse_detail' shipment.origin_warehouse.pk %}">{{ shipment.origin_warehouse.name }}</a>
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </p>
+                        <p><strong>Adresse de Destination:</strong> {{ shipment.destination_address|linebreaksbr|default:"N/A" }}</p>
+                        <p><strong>Transporteur:</strong> {{ shipment.carrier|default:"N/A" }}</p>
+                        <p><strong>Coût d'Expédition:</strong> {{ shipment.shipping_cost|floatformat:2|default:"0.00" }} $</p>
+                        <p><strong>Notes:</strong> {{ shipment.notes|linebreaksbr|default:"Aucune note." }}</p>
+                    </div>
+                </div>
+                <hr>
+                <p><strong>Dernière mise à jour:</strong> {{ shipment.updated_at|date:"d M Y H:i" }}</p>
+
+                <div class="mt-4">
+                    <h5 class="mb-3"><i class="bi bi-boxes me-2"></i>Articles de l'Expédition</h5>
+                    {% if shipment.shipment_items.all %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover table-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Produit</th>
+                                        <th>Quantité</th>
+                                        <th>Poids (kg)</th>
+                                        <th>Volume (m³)</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in shipment.shipment_items.all %}
+                                        <tr>
+                                            <td>
+                                                {% if item.product %}
+                                                    <a href="{% url 'logistics_app:product_detail' item.product.pk %}">{{ item.product.name }}</a>
+                                                {% else %}
+                                                    Produit Supprimé
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ item.quantity }}</td>
+                                            <td>{{ item.product.weight|floatformat:2|default:"N/A" }}</td>
+                                            <td>{{ item.product.volume|floatformat:2|default:"N/A" }}</td>
+                                            <td>
+                                                {# You might add a link here to edit a specific shipment item if needed #}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="2" class="text-end">Poids Total Estimé:</th>
+                                        <th>{{ shipment.total_weight|floatformat:2|default:"0.00" }} kg</th>
+                                        <th class="text-end">Volume Total Estimé:</th>
+                                        <th>{{ shipment.total_volume|floatformat:2|default:"0.00" }} m³</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning" role="alert">
+                            Aucun article n'est associé à cette expédition.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer text-end">
+                <a href="{% url 'logistics_app:shipment_list' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left-circle me-2"></i>Retour à la liste
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

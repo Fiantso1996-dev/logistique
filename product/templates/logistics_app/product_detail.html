@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Détails du Produit: {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-8 col-md-10">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="bi bi-box-seam me-2"></i>Détails du Produit: {{ product.name }}</h4>
+                <div>
+                    {# Nouveau bouton Imprimer #}
+                    <button type="button" class="btn btn-sm btn-info me-2" onclick="window.print()" title="Imprimer">
+                        <i class="bi bi-printer"></i> Imprimer
+                    </button>
+                    <a href="{% url 'logistics_app:product_update' product.pk %}" class="btn btn-sm btn-light me-2" title="Modifier">
+                        <i class="bi bi-pencil"></i> Modifier
+                    </a>
+                    <a href="{% url 'logistics_app:product_delete' product.pk %}" class="btn btn-sm btn-danger" title="Supprimer">
+                        <i class="bi bi-trash"></i> Supprimer
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" class="img-fluid rounded shadow-sm mb-3" alt="{{ product.name }}" style="max-height: 250px; object-fit: contain;">
+                        {% else %}
+                            <img src="{% static 'images/default_product.png' %}" class="img-fluid rounded shadow-sm mb-3" alt="Image par défaut" style="max-height: 250px; object-fit: contain;">
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted">SKU: {{ product.sku|default:"N/A" }}</p>
+                        <hr>
+                        <p><strong>Description:</strong> {{ product.description|default:"Aucune description." }}</p>
+                        <p><strong>Catégorie:</strong> {{ product.category.name|default:"Non catégorisé" }}</p>
+                        <p><strong>Prix Unitaire:</strong> {{ product.price|floatformat:2 }} $</p>
+                        <p><strong>Poids:</strong> {{ product.weight|floatformat:2|default:"N/A" }} kg</p>
+                        <p><strong>Volume:</strong> {{ product.volume|floatformat:2|default:"N/A" }} m³</p>
+                        <p><strong>Créé le:</strong> {{ product.created_at|date:"d M Y H:i" }}</p>
+                        <p><strong>Dernière mise à jour:</strong> {{ product.updated_at|date:"d M Y H:i" }}</p>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <h5 class="mb-3"><i class="bi bi-geo-alt me-2"></i>Stock dans les Entrepôts</h5>
+                    {% if product.inventory_set.all %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover table-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Entrepôt</th>
+                                        <th>Quantité</th>
+                                        <th>Dernière Mise à Jour</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for inventory_item in product.inventory_set.all %}
+                                        <tr>
+                                            <td><a href="{% url 'logistics_app:warehouse_detail' inventory_item.warehouse.pk %}">{{ inventory_item.warehouse.name }}</a></td>
+                                            <td><span class="badge bg-{% if inventory_item.quantity < 10 %}danger{% elif inventory_item.quantity < 50 %}warning text-dark{% else %}success{% endif %}">{{ inventory_item.quantity }}</span></td>
+                                            <td>{{ inventory_item.last_updated|date:"d M Y H:i" }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info" role="alert">
+                            Ce produit n'est actuellement en stock dans aucun entrepôt.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer text-end">
+                <a href="{% url 'logistics_app:product_list' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left-circle me-2"></i>Retour à la liste
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
